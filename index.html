@@ -90,12 +90,20 @@ function render(){
   let last='',h='';
   for(const c of shown()){
     if(day(c)!==last){last=day(c);h+=`<h2>${last}</h2>`}
-    h+=`<div class="c"><input type="checkbox" data-u="${esc(c.url)}"><a href="${esc(c.url)}" target="_blank"><img loading="lazy" src="${esc(c.thumbnail_url)}" alt=""></a><div><a href="${esc(c.url)}" target="_blank">${esc(c.title)}</a><br><small>${new Date(c.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(c.name)}${c.job?' ('+esc(c.job)+')':''} · ${c.view_count} vues · ${Math.round(c.duration)} s · ${c.sure?'titre vérifié':'GTA V, titre non vérifiable'}</small></div></div>`;
+    h+=`<div class="c"><input type="checkbox" data-u="${esc(c.url)}"${checked.has(c.url)?' checked':''}><a href="${esc(c.url)}" target="_blank"><img loading="lazy" src="${esc(c.thumbnail_url)}" alt=""></a><div><a href="${esc(c.url)}" target="_blank">${esc(c.title)}</a><br><small>${new Date(c.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(c.name)}${c.job?' ('+esc(c.job)+')':''} · ${c.view_count} vues · ${Math.round(c.duration)} s · ${c.sure?'titre vérifié':'GTA V, titre non vérifiable'}</small></div></div>`;
   }
   $('out').innerHTML=h;
   $('csv').disabled=$('copy').disabled=!shown().length;
 }
-$('strict').onchange=render;
+// garde les derniers résultats et les cases cochées dans ce navigateur
+const SAVE='bestof21jc-clips';
+let checked=new Set(), stamp='';
+const F=['url','thumbnail_url','title','created_at','name','job','view_count','duration','sure'];
+function persist(){
+  try{localStorage.setItem(SAVE,JSON.stringify({stamp,d1:$('d1').value,d2:$('d2').value,mv:$('mv').value,strict:$('strict').checked,checked:[...checked],clips:clips.map(c=>F.map(k=>c[k]))}));return true}catch(e){return false}
+}
+$('strict').onchange=()=>{render();if(stamp)persist()};
+$('out').onchange=e=>{const u=e.target.dataset.u;if(!u)return;e.target.checked?checked.add(u):checked.delete(u);if(stamp)persist()};
 $('go').onclick=async()=>{
   const start=new Date($('d1').value+'T00:00:00'), end=new Date($('d2').value+'T23:59:59');
   if(!(start<end)) return say('Vérifie les dates.');
@@ -109,8 +117,10 @@ $('go').onclick=async()=>{
     }
     // jours du plus récent au plus ancien, puis les plus vus en premier
     clips.sort((a,b)=>new Date(b.created_at).setHours(0,0,0,0)-new Date(a.created_at).setHours(0,0,0,0)||b.view_count-a.view_count);
+    checked=new Set(); stamp=new Date().toLocaleString('fr-FR');
     render();
-    say(`${shown().length} clips trouvés.`+(failed.length?` Échec pour : ${esc(failed.join(', '))}`:''));
+    const ok=persist();
+    say(`${shown().length} clips trouvés.`+(failed.length?` Échec pour : ${esc(failed.join(', '))}`:'')+(ok?'':' Liste trop grande pour être mémorisée : réduis la période.'));
   }catch(e){say(esc(e.message))}
   $('go').disabled=false;
 };
@@ -123,4 +133,12 @@ $('copy').onclick=async()=>{
   const l=[...document.querySelectorAll('input[data-u]:checked')].map(x=>x.dataset.u);
   try{await navigator.clipboard.writeText(l.join('\n'));say(l.length+' liens copiés.')}catch(e){say(l.map(esc).join('<br>'))}
 };
+try{
+  const s=JSON.parse(localStorage.getItem(SAVE));
+  if(s){
+    stamp=s.stamp; $('d1').value=s.d1; $('d2').value=s.d2; $('mv').value=s.mv; $('strict').checked=s.strict; checked=new Set(s.checked);
+    clips=s.clips.map(r=>Object.fromEntries(F.map((k,i)=>[k,r[i]])));
+    render(); say(`${shown().length} clips de la recherche du ${esc(stamp)}.`);
+  }
+}catch(e){}
 </script></body></html>
