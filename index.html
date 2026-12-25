@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clips 21 Jump Click</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#14121a;color:#eee;margin:0 auto;max-width:900px;padding:16px}
+h1{margin:0 0 4px}h2{border-bottom:1px solid #444;padding-bottom:4px;margin-top:28px}
+input,button{font:inherit;padding:8px;border-radius:6px;border:1px solid #555;background:#221f2b;color:#eee}
+button{cursor:pointer;background:#6b3fd4;border:0}button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.c{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #2a2733;align-items:center}
+.c img{width:128px;border-radius:6px}a{color:#b79bff}small{color:#aaa}
+</style></head><body>
+<h1>Clips 21 Jump Click</h1>
+<small>Liste des streamers relevée sur live.21jumpclick.fr le 25/12/2026</small>
+<p><small>Au premier lancement, un lien te demande d'autoriser l'outil avec ton compte Twitch.</small></p>
+<div class="row">Du <input type="date" id="d1"> au <input type="date" id="d2">Vues min. <input type="number" id="mv" value="3" min="0" style="width:70px"></div>
+<div class="row"><label><input type="checkbox" id="strict"> Uniquement les clips dont le titre de live est vérifié</label></div>
+<div class="row"><button id="go">Chercher les clips</button><button id="csv" disabled>Exporter en tableur (CSV)</button><button id="copy" disabled>Copier les liens cochés</button></div>
+<p id="status"></p><div id="out"></div>
+<script>
+const S=[["95423173","agent_smits","USMS"],["26465197","tado87","Zombie Car"],["89284114","alexclick","Cartel"],["90256915","apocalypse3_tv",""],["82395695","manarkhean","Los Santos Taxi"],["121723469","emymitalia","Madz"],["129724313","nyfarix","Weazel News"],["49236043","paguluffy","BTP"],["98786727","kenta_neokix","Weazel News"],["47067011","yohangt95","Marlowe Vineyard"],["131070998","max59242",""],["461584230","v1ns0ng","White Tie"],["54875097","lotarotv","BCSO"],["47827334","tftealc","Black Cat"],["41120200","kelrin","SAFD"],["109498927","blackhand__tv","LSPD"],["63180918","naevuis",""],["89862421","yowii_tv","BTP"],["26598774","feeldanyu","Cartel"],["71040396","bulledop",""],["55125438","kirimdal",""],["74693572","soliass","LSPD"],["674283422","mirodantv","Go Postal"],["62168432","lysiine","LSPD"],["168896684","sauvtc","LSPD"],["130436233","demochien",""],["115963054","the_juben","BTP"],["185966145","guarderremorse","Los Santos Taxi"],["133914306","okimouye","LSPD"],["507983349","ethandicap_","LSPD"],["797832955","laevallia","Bennys"],["37086733","petrolevb","LSPD"],["138513600","teepi__",""],["417000955","faun___","Zion Lion"],["89951112","mraruls",""],["161882123","seblulu_","Weazel News"],["210642045","minitenebre","Marlowe Vineyard"],["871523509","omunaa_","Bureau des Juges"],["119060420","navettegold","Black Cat"],["104391867","tus_st","Chiliad Valley Farm"],["477963317","briskotte","Madz"],["512441839","elvish_circle","SHMS - Lumber Yard"],["174465378","noune_psp","Bennys"],["24765581","mixtay","LSPD"],["250382998","lenzazari",""],["147851003","arasmass","Vagos"],["25755209","xaelyaneedles","LSPD"],["204699332","lynas6","Ballas"],["160824044","misscliick_","LSPD"],["159720313","litchiy","Bennys"],["265015396","nayasaskia","BTP"],["47671032","crystalise_tv","SAFD"],["133467141","thegunmakerfr","BCSO"],["44102964","kawwa19","LSPD"],["240729601","eclaataxx","BCSO"],["74030639","neehqo",""],["765534349","ath3nus","Marlowe Vineyard"],["597024057","solgovan","Ballas"],["69821547","misscorta","Aztecas"],["90760104","kiitachii",""],["569969864","nanoudje","Vagos"],["96213156","maupas_","USMS"],["494181264","kklams","LSPD"],["558442668","camarguais_",""],["63931894","medalinya","Madz"],["37097151","mrlas","LSPD"],["530446116","watij0",""],["64365923","philibert03","Gruppe 6"],["581768970","dub_84","Go Postal"],["148139109","laxe4k","BCES"],["50740110","oriiigins",""],["256803850","loupiopio","Marlowe Vineyard"],["247829033","yodakin_","Forsaken"],["173833799","akah_22","SAFD"],["179051435","don__lm","BTP"],["631162027","astreryan","Bennys"],["266145797","lionhelltv","Journal"],["967735466","fury8166","BTP"],["26964213","aalex2142","SAFD"],["17220970","fafa1510","Bennys"],["153178974","lucasfr78",""],["185229722","roums1","BCSO"],["107899914","luxciolee","Forsaken"],["507200453","everydaysuntv",""],["114723622","magnesiix",""],["551771309","luleroi","BCES"],["126731246","dylanoou71flow","Bennys"],["429028704","yunitoadn","Zion Lion"],["78787514","yahvouille_",""],["143798049","ciskebvs_","Humane Labs"],["74387720","wilsigh","Ambeer"],["1001913784","kattta__","BCSO"],["153383052","foxyyfox_","LSPD"],["521779225","lily_roronoa","BCSO"],["137834790","kidigisan","Humane Labs"],["95776241","maocsgo",""],["498043737","parzival_rider","Ron Petroleum"],["228323513","noxaris_rp","Marlowe Vineyard"],["203994125","vinceharrow","LSES"],["400953095","lecerfdefeu","I-Volt"],["542283127","hersilya","BCES"],["1484081546","kayloreuh","Weazel News"],["529912254","kaowrreur","LSPD"],["471762251","lex__mc","Marlowe Vineyard"],["277230305","hawkven_","Forsaken"],["193528711","zackjub","Zion Lion"],["1065553040","thenannie13","Zion Lion"],["234586865","jusdefruits8","LSES"],["111522242","chevalierjeanbonnaud","LSPD"],["587596316","c0lleene","BCSO"],["49643281","la0lyth",""],["184326636","imperialpixl","Madz"],["542512644","razouuuuu","I-Volt"],["52575543","chrhad","Journal"],["36960198","nlockdown","LSES"],["474581803","finruvaak","SAFD"]];
+const CID='iixww1japkiksz7z7f1t57riogyacv';
+const GTA='32982', RE=/21[\s\-_.|]*jump[\s\-_.|]*click/i;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+$('d2').value=iso(new Date()); $('d1').value=iso(new Date(Date.now()-7*864e5));
+let token=null, clips=[];
+const say=t=>$('status').innerHTML=t;
+async function login(cid){
+  const d=await fetch('https://id.twitch.tv/oauth2/device',{method:'POST',body:new URLSearchParams({client_id:cid,scopes:''})}).then(r=>r.json());
+  if(!d.device_code) throw Error('Twitch refuse la connexion : '+(d.message||'réessaie plus tard'));
+  say(`<a href="${esc(d.verification_uri)}" target="_blank"><b>Clique ici pour autoriser sur Twitch</b></a> (code ${esc(d.user_code)}), puis reviens sur cette page.`);
+  const end=Date.now()+d.expires_in*1000;
+  while(Date.now()<end){
+    await sleep((d.interval||5)*1000);
+    const t=await fetch('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:cid,scopes:'',device_code:d.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'})}).then(r=>r.json());
+    if(t.access_token) return t.access_token;
+    if(t.message&&t.message!=='authorization_pending'&&t.message!=='slow_down') throw Error(t.message);
+  }
+  throw Error('Code expiré, relance la recherche.');
+}
+async function api(path,params){
+  for(let i=0;i<5;i++){
+    const r=await fetch('https://api.twitch.tv/helix/'+path+'?'+new URLSearchParams(params),{headers:{'Client-Id':CID,Authorization:'Bearer '+token}});
+    if(r.status===429){await sleep(Math.max(1000,r.headers.get('Ratelimit-Reset')*1000-Date.now()));continue}
+    if(r.status===401){token=null;throw Error('Session Twitch expirée, relance la recherche.')}
+    if(!r.ok) throw Error('Erreur Twitch '+r.status);
+    return r.json();
+  }
+  throw Error('Twitch limite les requêtes, réessaie dans une minute.');
+}
+async function streamer([id,name,job],start,end,minViews){
+  const found=[];
+  // tranches de 7 jours pour ne rien perdre sur les longues périodes
+  for(let a=+start;a<+end;a+=7*864e5){
+    let after='';
+    do{
+      const p={broadcaster_id:id,first:100,started_at:new Date(a).toISOString(),ended_at:new Date(Math.min(a+7*864e5,+end)).toISOString()};
+      if(after)p.after=after;
+      const j=await api('clips',p); found.push(...j.data);
+      // résultats triés par vues : inutile de continuer sous le minimum
+      after=j.data.length&&j.data[j.data.length-1].view_count>=minViews?j.pagination.cursor:'';
+    }while(after);
+  }
+  const uniq=[...new Map(found.map(c=>[c.id,c])).values()].filter(c=>c.view_count>=minViews);
+  const ids=[...new Set(uniq.map(c=>c.video_id).filter(Boolean))], titles={};
+  for(let i=0;i<ids.length;i+=100){
+    try{const j=await api('videos',ids.slice(i,i+100).reduce((p,v)=>(p.append('id',v),p),new URLSearchParams()));j.data.forEach(v=>titles[v.id]=v.title)}
+    catch(e){if(!/404/.test(e.message))throw e}
+  }
+  return uniq.flatMap(c=>{
+    const t=titles[c.video_id];
+    if(t!==undefined) return RE.test(t)?[{...c,name,job,sure:true}]:[];
+    return c.game_id===GTA?[{...c,name,job,sure:false}]:[];
+  });
+}
+const day=c=>new Date(c.created_at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const shown=()=>clips.filter(c=>c.sure||!$('strict').checked);
+function render(){
+  let last='',h='';
+  for(const c of shown()){
+    if(day(c)!==last){last=day(c);h+=`<h2>${last}</h2>`}
+    h+=`<div class="c"><input type="checkbox" data-u="${esc(c.url)}"><a href="${esc(c.url)}" target="_blank"><img loading="lazy" src="${esc(c.thumbnail_url)}" alt=""></a><div><a href="${esc(c.url)}" target="_blank">${esc(c.title)}</a><br><small>${new Date(c.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(c.name)}${c.job?' ('+esc(c.job)+')':''} · ${c.view_count} vues · ${Math.round(c.duration)} s · ${c.sure?'titre vérifié':'GTA V, titre non vérifiable'}</small></div></div>`;
+  }
+  $('out').innerHTML=h;
+  $('csv').disabled=$('copy').disabled=!shown().length;
+}
+$('strict').onchange=render;
+$('go').onclick=async()=>{
+  const start=new Date($('d1').value+'T00:00:00'), end=new Date($('d2').value+'T23:59:59');
+  if(!(start<end)) return say('Vérifie les dates.');
+  $('go').disabled=true; clips=[]; render(); let failed=[];
+  try{
+    token=token||await login(CID);
+    const mv=+$('mv').value||0;
+    for(let i=0;i<S.length;i++){
+      say(`Recherche ${i+1}/${S.length} : ${esc(S[i][1])} — ${clips.length} clips`);
+      try{clips.push(...await streamer(S[i],start,end,mv))}catch(e){if(!token)throw e;failed.push(S[i][1])}
+    }
+    // jours du plus récent au plus ancien, puis les plus vus en premier
+    clips.sort((a,b)=>new Date(b.created_at).setHours(0,0,0,0)-new Date(a.created_at).setHours(0,0,0,0)||b.view_count-a.view_count);
+    render();
+    say(`${shown().length} clips trouvés.`+(failed.length?` Échec pour : ${esc(failed.join(', '))}`:''));
+  }catch(e){say(esc(e.message))}
+  $('go').disabled=false;
+};
+$('csv').onclick=()=>{
+  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const rows=[['Date','Streamer','Entreprise','Titre','Vues','Durée (s)','Lien','Titre de live vérifié']].concat(shown().map(c=>[new Date(c.created_at).toLocaleString('fr-FR'),c.name,c.job,c.title,c.view_count,Math.round(c.duration),c.url,c.sure?'oui':'non']));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download='clips-21jumpclick.csv';a.click();
+};
+$('copy').onclick=async()=>{
+  const l=[...document.querySelectorAll('input[data-u]:checked')].map(x=>x.dataset.u);
+  try{await navigator.clipboard.writeText(l.join('\n'));say(l.length+' liens copiés.')}catch(e){say(l.map(esc).join('<br>'))}
+};
+</script></body></html>
