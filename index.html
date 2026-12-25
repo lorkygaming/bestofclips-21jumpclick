@@ -28,7 +28,15 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 $('d2').value=iso(new Date()); $('d1').value=iso(new Date(Date.now()-7*864e5));
 let token=null, clips=[];
 const say=t=>$('status').innerHTML=t;
+// garde la connexion dans ce navigateur (jeton renouvelable, valable 30 jours)
+const KEY='bestof21jc';
+const keep=t=>{try{localStorage.setItem(KEY,t.refresh_token)}catch(e){}return t.access_token};
 async function login(cid){
+  let saved=null; try{saved=localStorage.getItem(KEY)}catch(e){}
+  if(saved){
+    const t=await fetch('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:cid,grant_type:'refresh_token',refresh_token:saved})}).then(r=>r.json());
+    if(t.access_token) return keep(t);
+  }
   const d=await fetch('https://id.twitch.tv/oauth2/device',{method:'POST',body:new URLSearchParams({client_id:cid,scopes:''})}).then(r=>r.json());
   if(!d.device_code) throw Error('Twitch refuse la connexion : '+(d.message||'réessaie plus tard'));
   say(`<a href="${esc(d.verification_uri)}" target="_blank"><b>Clique ici pour autoriser sur Twitch</b></a> (code ${esc(d.user_code)}), puis reviens sur cette page.`);
@@ -36,7 +44,7 @@ async function login(cid){
   while(Date.now()<end){
     await sleep((d.interval||5)*1000);
     const t=await fetch('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:cid,scopes:'',device_code:d.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'})}).then(r=>r.json());
-    if(t.access_token) return t.access_token;
+    if(t.access_token) return keep(t);
     if(t.message&&t.message!=='authorization_pending'&&t.message!=='slow_down') throw Error(t.message);
   }
   throw Error('Code expiré, relance la recherche.');
