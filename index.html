@@ -2,21 +2,47 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clips 21 Jump Click</title>
 <style>
-body{font:15px system-ui,sans-serif;background:#14121a;color:#eee;margin:0 auto;max-width:900px;padding:16px}
-h1{margin:0 0 4px}h2{border-bottom:1px solid #444;padding-bottom:4px;margin-top:28px}
-input,button{font:inherit;padding:8px;border-radius:6px;border:1px solid #555;background:#221f2b;color:#eee}
-button{cursor:pointer;background:#6b3fd4;border:0}button:disabled{opacity:.5}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
-.c{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #2a2733;align-items:center}
-.c img{width:128px;border-radius:6px}a{color:#b79bff}small{color:#aaa}
+:root{--bg:#04152f;--card:#0a2450;--txt:#f7e8e4;--mut:#b8c4d9;--or:#ff6b35;--bl:#0056b3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font:15px Figtree,system-ui,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:0 16px 40px}
+main,header{max-width:1280px;margin:0 auto}header{padding-top:16px}h1{margin:0;color:var(--or)}
+h2{margin:28px 0 10px;border-bottom:2px solid var(--bl);padding-bottom:4px}
+input,button,select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:var(--card);color:var(--txt)}
+button{cursor:pointer;background:var(--bl);border-color:transparent}button.main{background:var(--or);color:#04152f;font-weight:700}
+button.on{background:var(--or);color:#04152f}button.alt{background:var(--card);border-color:#475569}button:disabled{opacity:.45;cursor:default}
+a{color:#ffb596}small{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid #1e3a6b;padding:6px 0}
+progress{width:100%;height:8px;accent-color:var(--or)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.seen{opacity:.6}.card.rej{opacity:.35}.card.in{outline:2px solid var(--or);opacity:1}
+.th{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}.th img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;bottom:6px;background:#000c;border-radius:6px;padding:1px 7px;font-size:13px}.tl{left:6px}.tr{right:6px}
+.body{padding:8px 10px;flex:1}.ttl{font-weight:600;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;padding:0 10px 10px}.acts button{flex:1;padding:6px;font-size:13px}
+.group{grid-column:1/-1;border:1px dashed var(--or);border-radius:14px;padding:10px}.group>b{display:block;margin-bottom:8px;color:var(--or)}
+#basket,#player{position:fixed;z-index:10}
+#basket{top:0;right:0;bottom:0;width:min(420px,100%);background:#071d42;border-left:2px solid var(--or);padding:14px;overflow:auto}
+.bi{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1e3a6b}.bi img{width:80px;border-radius:6px}.bi div{flex:1;min-width:0;overflow-wrap:anywhere}.bi button{padding:2px 8px}
+#player{inset:0;background:#000d;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;z-index:20}
+#player iframe{width:min(1100px,100%);aspect-ratio:16/9;border:0;max-height:75vh}
 </style></head><body>
+<header>
 <h1>Clips 21 Jump Click</h1>
-<small>Liste des streamers relevée sur live.21jumpclick.fr le 25/12/2026</small>
-<p><small>Au premier lancement, un lien te demande d'autoriser l'outil avec ton compte Twitch.</small></p>
-<div class="row">Du <input type="date" id="d1"> au <input type="date" id="d2">Vues min. <input type="number" id="mv" value="3" min="0" style="width:70px"></div>
-<div class="row"><label><input type="checkbox" id="strict"> Uniquement les clips dont le titre de live est vérifié</label></div>
-<div class="row"><button id="go">Chercher les clips</button><button id="csv" disabled>Exporter en tableur (CSV)</button><button id="copy" disabled>Copier les liens cochés</button></div>
-<p id="status"></p><div id="out"></div>
+<small>Liste des streamers relevée sur live.21jumpclick.fr le 25/12/2026. Au premier lancement, un lien te demande d'autoriser l'outil avec ton compte Twitch.</small>
+<div class="row">Du <input type="date" id="d1"> au <input type="date" id="d2">Vues min. <input type="number" id="mv" value="3" min="0" style="width:80px"><button id="go" class="main">Chercher les clips</button></div>
+</header>
+<main>
+<div id="bar">
+<div class="row"><input id="q" type="search" placeholder="Mot du titre"><select id="fs"></select><select id="fj"></select><button id="open" class="main">Panier best-of</button></div>
+<div class="row"><label><input type="checkbox" id="strict"> Titre vérifié seulement</label><label><input type="checkbox" id="hs"> Masquer les vus</label><label><input type="checkbox" id="sr"> Afficher les rejetés</label><label><input type="checkbox" id="grp" checked> Regrouper les clips du même moment</label><button id="csv" class="alt">Exporter la liste (CSV)</button></div>
+<progress id="pg" hidden></progress><div id="status"></div>
+</div>
+<div id="out"></div><div class="row"><button id="more" hidden>Afficher plus de clips</button></div>
+</main>
+<aside id="basket" hidden></aside>
+<div id="player" hidden><iframe id="frame" allow="autoplay; fullscreen" allowfullscreen></iframe><div class="row"><button id="padd" class="main"></button><button id="prej" class="alt">Rejeter et suivant</button><button id="pnext">Suivant</button><button id="pclose" class="alt">Fermer</button></div></div>
 <script>
 const S=[["95423173","agent_smits","USMS"],["26465197","tado87","Zombie Car"],["89284114","alexclick","Cartel"],["90256915","apocalypse3_tv",""],["82395695","manarkhean","Los Santos Taxi"],["121723469","emymitalia","Madz"],["129724313","nyfarix","Weazel News"],["49236043","paguluffy","BTP"],["98786727","kenta_neokix","Weazel News"],["47067011","yohangt95","Marlowe Vineyard"],["131070998","max59242",""],["461584230","v1ns0ng","White Tie"],["54875097","lotarotv","BCSO"],["47827334","tftealc","Black Cat"],["41120200","kelrin","SAFD"],["109498927","blackhand__tv","LSPD"],["63180918","naevuis",""],["89862421","yowii_tv","BTP"],["26598774","feeldanyu","Cartel"],["71040396","bulledop",""],["55125438","kirimdal",""],["74693572","soliass","LSPD"],["674283422","mirodantv","Go Postal"],["62168432","lysiine","LSPD"],["168896684","sauvtc","LSPD"],["130436233","demochien",""],["115963054","the_juben","BTP"],["185966145","guarderremorse","Los Santos Taxi"],["133914306","okimouye","LSPD"],["507983349","ethandicap_","LSPD"],["797832955","laevallia","Bennys"],["37086733","petrolevb","LSPD"],["138513600","teepi__",""],["417000955","faun___","Zion Lion"],["89951112","mraruls",""],["161882123","seblulu_","Weazel News"],["210642045","minitenebre","Marlowe Vineyard"],["871523509","omunaa_","Bureau des Juges"],["119060420","navettegold","Black Cat"],["104391867","tus_st","Chiliad Valley Farm"],["477963317","briskotte","Madz"],["512441839","elvish_circle","SHMS - Lumber Yard"],["174465378","noune_psp","Bennys"],["24765581","mixtay","LSPD"],["250382998","lenzazari",""],["147851003","arasmass","Vagos"],["25755209","xaelyaneedles","LSPD"],["204699332","lynas6","Ballas"],["160824044","misscliick_","LSPD"],["159720313","litchiy","Bennys"],["265015396","nayasaskia","BTP"],["47671032","crystalise_tv","SAFD"],["133467141","thegunmakerfr","BCSO"],["44102964","kawwa19","LSPD"],["240729601","eclaataxx","BCSO"],["74030639","neehqo",""],["765534349","ath3nus","Marlowe Vineyard"],["597024057","solgovan","Ballas"],["69821547","misscorta","Aztecas"],["90760104","kiitachii",""],["569969864","nanoudje","Vagos"],["96213156","maupas_","USMS"],["494181264","kklams","LSPD"],["558442668","camarguais_",""],["63931894","medalinya","Madz"],["37097151","mrlas","LSPD"],["530446116","watij0",""],["64365923","philibert03","Gruppe 6"],["581768970","dub_84","Go Postal"],["148139109","laxe4k","BCES"],["50740110","oriiigins",""],["256803850","loupiopio","Marlowe Vineyard"],["247829033","yodakin_","Forsaken"],["173833799","akah_22","SAFD"],["179051435","don__lm","BTP"],["631162027","astreryan","Bennys"],["266145797","lionhelltv","Journal"],["967735466","fury8166","BTP"],["26964213","aalex2142","SAFD"],["17220970","fafa1510","Bennys"],["153178974","lucasfr78",""],["185229722","roums1","BCSO"],["107899914","luxciolee","Forsaken"],["507200453","everydaysuntv",""],["114723622","magnesiix",""],["551771309","luleroi","BCES"],["126731246","dylanoou71flow","Bennys"],["429028704","yunitoadn","Zion Lion"],["78787514","yahvouille_",""],["143798049","ciskebvs_","Humane Labs"],["74387720","wilsigh","Ambeer"],["1001913784","kattta__","BCSO"],["153383052","foxyyfox_","LSPD"],["521779225","lily_roronoa","BCSO"],["137834790","kidigisan","Humane Labs"],["95776241","maocsgo",""],["498043737","parzival_rider","Ron Petroleum"],["228323513","noxaris_rp","Marlowe Vineyard"],["203994125","vinceharrow","LSES"],["400953095","lecerfdefeu","I-Volt"],["542283127","hersilya","BCES"],["1484081546","kayloreuh","Weazel News"],["529912254","kaowrreur","LSPD"],["471762251","lex__mc","Marlowe Vineyard"],["277230305","hawkven_","Forsaken"],["193528711","zackjub","Zion Lion"],["1065553040","thenannie13","Zion Lion"],["234586865","jusdefruits8","LSES"],["111522242","chevalierjeanbonnaud","LSPD"],["587596316","c0lleene","BCSO"],["49643281","la0lyth",""],["184326636","imperialpixl","Madz"],["542512644","razouuuuu","I-Volt"],["52575543","chrhad","Journal"],["36960198","nlockdown","LSES"],["474581803","finruvaak","SAFD"]];
 const CID='iixww1japkiksz7z7f1t57riogyacv';
@@ -73,72 +99,162 @@ async function streamer([id,name,job],start,end,minViews){
     }while(after);
   }
   const uniq=[...new Map(found.map(c=>[c.id,c])).values()].filter(c=>c.view_count>=minViews);
-  const ids=[...new Set(uniq.map(c=>c.video_id).filter(Boolean))], titles={};
+  const ids=[...new Set(uniq.map(c=>c.video_id).filter(Boolean))], titles={}, vods={};
   for(let i=0;i<ids.length;i+=100){
-    try{const j=await api('videos',ids.slice(i,i+100).reduce((p,v)=>(p.append('id',v),p),new URLSearchParams()));j.data.forEach(v=>titles[v.id]=v.title)}
+    try{const j=await api('videos',ids.slice(i,i+100).reduce((p,v)=>(p.append('id',v),p),new URLSearchParams()));j.data.forEach(v=>{titles[v.id]=v.title;vods[v.id]=Date.parse(v.created_at)})}
     catch(e){if(!/404/.test(e.message))throw e}
   }
   return uniq.flatMap(c=>{
+    // heure réelle de la scène quand la rediffusion existe, sinon heure de création du clip
+    c.at=vods[c.video_id]&&c.vod_offset!=null?vods[c.video_id]+c.vod_offset*1000:Date.parse(c.created_at);
     const t=titles[c.video_id];
     if(t!==undefined) return RE.test(t)?[{...c,name,job,sure:true}]:[];
     return c.game_id===GTA?[{...c,name,job,sure:false}]:[];
   });
 }
+
+// état gardé dans ce navigateur
+const SAVE='bestof21jc-clips', SORT='bestof21jc-tri';
+const F=['url','thumbnail_url','title','created_at','name','job','view_count','duration','sure','at'];
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let stamp='', basket=[], seen=new Set(), rej=new Set(), limit=200, order=[], current='';
+const byUrl=new Map();
+const persist=()=>write(SAVE,{stamp,d1:$('d1').value,d2:$('d2').value,mv:$('mv').value,clips:clips.map(c=>F.map(k=>c[k]))});
+const triage=()=>write(SORT,{basket,seen:[...seen],rej:[...rej]});
+const inB=u=>basket.some(c=>c.url===u);
+const hm=c=>new Date(c.at||c.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const dur=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 const day=c=>new Date(c.created_at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const shown=()=>clips.filter(c=>c.sure||!$('strict').checked);
-function render(){
-  let last='',h='';
-  for(const c of shown()){
-    if(day(c)!==last){last=day(c);h+=`<h2>${last}</h2>`}
-    h+=`<div class="c"><input type="checkbox" data-u="${esc(c.url)}"${checked.has(c.url)?' checked':''}><a href="${esc(c.url)}" target="_blank"><img loading="lazy" src="${esc(c.thumbnail_url)}" alt=""></a><div><a href="${esc(c.url)}" target="_blank">${esc(c.title)}</a><br><small>${new Date(c.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(c.name)}${c.job?' ('+esc(c.job)+')':''} · ${c.view_count} vues · ${Math.round(c.duration)} s · ${c.sure?'titre vérifié':'GTA V, titre non vérifiable'}</small></div></div>`;
+function shown(){
+  const q=$('q').value.trim().toLowerCase(), s=$('fs').value, j=$('fj').value;
+  return clips.filter(c=>(c.sure||!$('strict').checked)&&(!q||c.title.toLowerCase().includes(q))&&(!s||c.name===s)&&(!j||c.job===j)&&(!$('hs').checked||!seen.has(c.url)||inB(c.url))&&($('sr').checked||!rej.has(c.url)));
+}
+function options(id,key,all){
+  const v=$(id).value, l=[...new Set(clips.map(c=>c[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  $(id).innerHTML=`<option value="">${all}</option>`+l.map(x=>`<option>${esc(x)}</option>`).join('');
+  $(id).value=l.includes(v)?v:'';
+}
+function card(c){
+  const u=c.url, b=inB(u);
+  return `<article class="card${b?' in':''}${seen.has(u)?' seen':''}${rej.has(u)?' rej':''}" data-u="${esc(u)}"><div class="th" data-a="play"><img loading="lazy" src="${esc(c.thumbnail_url)}" alt=""><span class="tag tl">${c.view_count} vues</span><span class="tag tr">${dur(c.duration)}</span></div><div class="body"><div class="ttl">${esc(c.title)}</div><small>${hm(c)} · ${esc(c.name)}${c.job?' · '+esc(c.job):''}${c.sure?'':' · titre non vérifiable'}</small></div><div class="acts"><button data-a="add" class="${b?'on':''}">${b?'✓ Au panier':'+ Panier'}</button><button data-a="seen" class="alt">${seen.has(u)?'Non vu':'Vu'}</button><button data-a="rej" class="alt">${rej.has(u)?'Rétablir':'Rejeter'}</button></div></article>`;
+}
+// clips de streamers différents à moins de 90 s d'écart
+function moments(list){
+  if(!$('grp').checked) return list.map(c=>[c]);
+  const g=[];
+  for(const c of [...list].sort((a,b)=>a.at-b.at)){
+    const l=g[g.length-1];
+    if(l&&c.at-l[0].at<=90000) l.push(c); else g.push([c]);
   }
-  $('out').innerHTML=h;
-  $('csv').disabled=$('copy').disabled=!shown().length;
+  return g.flatMap(x=>new Set(x.map(c=>c.name)).size>1?[x]:x.map(c=>[c])).sort((a,b)=>Math.max(...b.map(c=>c.view_count))-Math.max(...a.map(c=>c.view_count)));
 }
-// garde les derniers résultats et les cases cochées dans ce navigateur
-const SAVE='bestof21jc-clips';
-let checked=new Set(), stamp='';
-const F=['url','thumbnail_url','title','created_at','name','job','view_count','duration','sure'];
-function persist(){
-  try{localStorage.setItem(SAVE,JSON.stringify({stamp,d1:$('d1').value,d2:$('d2').value,mv:$('mv').value,strict:$('strict').checked,checked:[...checked],clips:clips.map(c=>F.map(k=>c[k]))}));return true}catch(e){return false}
+function render(){
+  const list=shown(), days=new Map();
+  list.forEach(c=>{const d=day(c);days.has(d)||days.set(d,[]);days.get(d).push(c)});
+  let h='', n=0; order=[];
+  for(const [d,l] of days){
+    if(n>=limit) break;
+    h+=`<h2>${d} <small>(${l.length})</small></h2><div class="grid">`;
+    for(const g of moments(l)){
+      if(n>=limit) break;
+      n+=g.length; g.forEach(c=>order.push(c.url));
+      h+=g.length>1?`<div class="group"><b>Au même moment (${hm(g[0])}) : ${new Set(g.map(c=>c.name)).size} streamers</b><div class="grid">${g.map(card).join('')}</div></div>`:card(g[0]);
+    }
+    h+='</div>';
+  }
+  $('out').innerHTML=h||(clips.length?'<p>Aucun clip avec ces filtres.</p>':'');
+  $('more').hidden=n>=list.length;
+  $('csv').disabled=!list.length;
+  $('open').textContent=`Panier best-of (${basket.length})`;
 }
-$('strict').onchange=()=>{render();if(stamp)persist()};
-$('out').onchange=e=>{const u=e.target.dataset.u;if(!u)return;e.target.checked?checked.add(u):checked.delete(u);if(stamp)persist()};
+function refresh(){options('fs','name','Tous les streamers');options('fj','job','Toutes les entreprises');render()}
+function toggle(u){
+  const i=basket.findIndex(c=>c.url===u);
+  if(i<0){const c=byUrl.get(u);if(c){basket.push(c);rej.delete(u)}}else basket.splice(i,1);
+  triage();render();if(!$('basket').hidden)drawBasket();
+}
+function drawBasket(){
+  const t=basket.reduce((s,c)=>s+c.duration,0);
+  $('basket').innerHTML=`<div class="row"><b>Panier : ${basket.length} clips · ${dur(t)}</b><button data-a="close" class="alt">Fermer</button></div><div class="row"><button data-a="copy" class="main">Copier les liens</button><button data-a="file">Exporter (CSV)</button><button data-a="empty" class="alt">Vider</button></div><small>L'ordre ci-dessous est l'ordre de montage.</small>`+basket.map((c,i)=>`<div class="bi" data-i="${i}"><img src="${esc(c.thumbnail_url)}" alt=""><div>${i+1}. <a href="${esc(c.url)}" target="_blank">${esc(c.title)}</a><br><small>${esc(c.name)} · ${dur(c.duration)}</small></div><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`).join('');
+}
+function csv(list,file){
+  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const rows=[['Date','Streamer','Entreprise','Titre','Vues','Durée (s)','Lien','Titre de live vérifié']].concat(list.map(c=>[new Date(c.created_at).toLocaleString('fr-FR'),c.name,c.job,c.title,c.view_count,Math.round(c.duration),c.url,c.sure?'oui':'non']));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download=file;a.click();
+}
+function play(u){
+  seen.add(u);triage();
+  // le lecteur Twitch ne fonctionne que sur la version en ligne
+  if(location.protocol!=='https:'){window.open(u,'_blank');render();return}
+  current=u;
+  $('frame').src='https://clips.twitch.tv/embed?clip='+encodeURIComponent(u.split('?')[0].split('/').pop())+'&parent='+location.hostname+'&autoplay=true';
+  $('padd').textContent=inB(u)?'Retirer du panier':'Ajouter au panier';
+  $('player').hidden=false;render();
+}
+const stop=()=>{$('player').hidden=true;$('frame').src='about:blank'};
+function next(){const i=order.indexOf(current), u=order.slice(i+1).find(x=>!rej.has(x));u?play(u):stop()}
+$('padd').onclick=()=>{toggle(current);$('padd').textContent=inB(current)?'Retirer du panier':'Ajouter au panier'};
+$('prej').onclick=()=>{rej.add(current);basket=basket.filter(c=>c.url!==current);triage();const i=order.indexOf(current),u=order.slice(i+1).find(x=>!rej.has(x));render();u?play(u):stop()};
+$('pnext').onclick=next; $('pclose').onclick=stop;
+document.onkeydown=e=>{if(e.key==='Escape'){stop();$('basket').hidden=true}};
+$('out').onclick=e=>{
+  const b=e.target.closest('[data-a]'), c=e.target.closest('.card'); if(!b||!c)return;
+  const u=c.dataset.u, a=b.dataset.a;
+  if(a==='play')return play(u);
+  if(a==='add')return toggle(u);
+  if(a==='seen')seen.has(u)?seen.delete(u):seen.add(u);
+  if(a==='rej'){if(rej.has(u))rej.delete(u);else{rej.add(u);basket=basket.filter(x=>x.url!==u)}}
+  triage();render();
+};
+$('basket').onclick=async e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const a=b.dataset.a, i=+b.closest('.bi')?.dataset.i;
+  if(a==='close'){$('basket').hidden=true;return}
+  if(a==='copy'){const l=basket.map(c=>c.url).join('\n');try{await navigator.clipboard.writeText(l);b.textContent='Liens copiés'}catch(x){prompt('Copie les liens :',l)}return}
+  if(a==='file')return csv(basket,'panier-bestof.csv');
+  if(a==='empty'){if(!confirm('Vider le panier ?'))return;basket=[]}
+  if(a==='del')basket.splice(i,1);
+  if(a==='up'&&i>0)[basket[i-1],basket[i]]=[basket[i],basket[i-1]];
+  if(a==='down'&&i<basket.length-1)[basket[i+1],basket[i]]=[basket[i],basket[i+1]];
+  triage();drawBasket();render();
+};
+$('open').onclick=()=>{drawBasket();$('basket').hidden=false};
+['q','fs','fj','strict','hs','sr','grp'].forEach(id=>$(id).oninput=()=>{limit=200;render()});
+$('more').onclick=()=>{limit+=200;render()};
+$('csv').onclick=()=>csv(shown(),'clips-21jumpclick.csv');
+function load(list){clips=list;clips.forEach(c=>{c.at=c.at||Date.parse(c.created_at);byUrl.set(c.url,c)})}
 $('go').onclick=async()=>{
   const start=new Date($('d1').value+'T00:00:00'), end=new Date($('d2').value+'T23:59:59');
   if(!(start<end)) return say('Vérifie les dates.');
-  $('go').disabled=true; clips=[]; render(); let failed=[];
+  $('go').disabled=true; const found=[], failed=[];
   try{
     token=token||await login(CID);
     const mv=+$('mv').value||0;
+    $('pg').hidden=false; $('pg').max=S.length;
     for(let i=0;i<S.length;i++){
-      say(`Recherche ${i+1}/${S.length} : ${esc(S[i][1])} — ${clips.length} clips`);
-      try{clips.push(...await streamer(S[i],start,end,mv))}catch(e){if(!token)throw e;failed.push(S[i][1])}
+      $('pg').value=i;
+      say(`Recherche ${i+1}/${S.length} : ${esc(S[i][1])} — ${found.length} clips`);
+      try{found.push(...await streamer(S[i],start,end,mv))}catch(e){if(!token)throw e;failed.push(S[i][1])}
     }
     // jours du plus récent au plus ancien, puis les plus vus en premier
-    clips.sort((a,b)=>new Date(b.created_at).setHours(0,0,0,0)-new Date(a.created_at).setHours(0,0,0,0)||b.view_count-a.view_count);
-    checked=new Set(); stamp=new Date().toLocaleString('fr-FR');
-    render();
+    found.sort((a,b)=>new Date(b.created_at).setHours(0,0,0,0)-new Date(a.created_at).setHours(0,0,0,0)||b.view_count-a.view_count);
+    load(found); stamp=new Date().toLocaleString('fr-FR'); limit=200;
+    refresh();
     const ok=persist();
-    say(`${shown().length} clips trouvés.`+(failed.length?` Échec pour : ${esc(failed.join(', '))}`:'')+(ok?'':' Liste trop grande pour être mémorisée : réduis la période.'));
+    say(`${found.length} clips trouvés.`+(failed.length?` Échec pour : ${esc(failed.join(', '))}`:'')+(ok?'':' Liste trop grande pour être mémorisée : réduis la période.'));
   }catch(e){say(esc(e.message))}
-  $('go').disabled=false;
+  $('pg').hidden=true; $('go').disabled=false;
 };
-$('csv').onclick=()=>{
-  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Date','Streamer','Entreprise','Titre','Vues','Durée (s)','Lien','Titre de live vérifié']].concat(shown().map(c=>[new Date(c.created_at).toLocaleString('fr-FR'),c.name,c.job,c.title,c.view_count,Math.round(c.duration),c.url,c.sure?'oui':'non']));
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download='clips-21jumpclick.csv';a.click();
-};
-$('copy').onclick=async()=>{
-  const l=[...document.querySelectorAll('input[data-u]:checked')].map(x=>x.dataset.u);
-  try{await navigator.clipboard.writeText(l.join('\n'));say(l.length+' liens copiés.')}catch(e){say(l.map(esc).join('<br>'))}
-};
-try{
-  const s=JSON.parse(localStorage.getItem(SAVE));
-  if(s){
-    stamp=s.stamp; $('d1').value=s.d1; $('d2').value=s.d2; $('mv').value=s.mv; $('strict').checked=s.strict; checked=new Set(s.checked);
-    clips=s.clips.map(r=>Object.fromEntries(F.map((k,i)=>[k,r[i]])));
-    render(); say(`${shown().length} clips de la recherche du ${esc(stamp)}.`);
-  }
-}catch(e){}
+const tri=read(SORT), s=read(SAVE);
+if(tri){basket=tri.basket;seen=new Set(tri.seen);rej=new Set(tri.rej)}
+if(s){
+  stamp=s.stamp; $('d1').value=s.d1; $('d2').value=s.d2; $('mv').value=s.mv;
+  load(s.clips.map(r=>Object.fromEntries(F.map((k,i)=>[k,r[i]]))));
+  // reprend les cases cochées de l'ancienne version
+  if(!tri&&s.checked){basket=clips.filter(c=>s.checked.includes(c.url));triage()}
+  say(`Résultats de la recherche du ${esc(stamp)}.`);
+}
+basket.forEach(c=>byUrl.has(c.url)||byUrl.set(c.url,c));
+refresh();
 </script></body></html>
