@@ -22,6 +22,8 @@ progress{width:100%;height:8px;accent-color:var(--or)}
 .body{padding:8px 10px;flex:1}.ttl{font-weight:600;overflow-wrap:anywhere}
 .acts{display:flex;gap:6px;padding:0 10px 10px}.acts button{flex:1;padding:6px;font-size:13px}
 .group{grid-column:1/-1;border:1px dashed var(--or);border-radius:14px;padding:10px}.group>b{display:block;margin-bottom:8px;color:var(--or)}
+.dl{flex:none;text-align:center;border:1px solid #475569;border-radius:8px;padding:5px 9px;text-decoration:none;font-size:13px}.acts .dl{flex:1}
+details{margin:8px 0}summary{cursor:pointer;color:var(--or)}
 #basket,#player{position:fixed;z-index:10}
 #basket{top:0;right:0;bottom:0;width:min(420px,100%);background:#071d42;border-left:2px solid var(--or);padding:14px;overflow:auto}
 .bi{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1e3a6b}.bi img{width:80px;border-radius:6px}.bi div{flex:1;min-width:0;overflow-wrap:anywhere}.bi button{padding:2px 8px}
@@ -31,6 +33,7 @@ progress{width:100%;height:8px;accent-color:var(--or)}
 <header>
 <h1>Clips 21 Jump Click</h1>
 <small>Liste des streamers relevée sur live.21jumpclick.fr le 25/12/2026. Au premier lancement, un lien te demande d'autoriser l'outil avec ton compte Twitch.</small>
+<details><summary>Comment télécharger un clip ?</summary><ol><li>Clique sur <b>⬇ Télécharger</b> sous le clip (ou dans le panier) : sa page Twitch s'ouvre dans un nouvel onglet.</li><li>Sur cette page, clique sur <b>Partager</b>.</li><li>Choisis <b>Télécharger la version paysage</b> (pour YouTube) ou <b>portrait</b> (pour TikTok, Shorts).</li></ol></details>
 <div class="row">Du <input type="date" id="d1"> au <input type="date" id="d2">Vues min. <input type="number" id="mv" value="3" min="0" style="width:80px"><button id="go" class="main">Chercher les clips</button></div>
 </header>
 <main>
@@ -137,7 +140,7 @@ function options(id,key,all){
 }
 function card(c){
   const u=c.url, b=inB(u);
-  return `<article class="card${b?' in':''}${seen.has(u)?' seen':''}${rej.has(u)?' rej':''}" data-u="${esc(u)}"><div class="th" data-a="play"><img loading="lazy" src="${esc(c.thumbnail_url)}" alt=""><span class="tag tl">${c.view_count} vues</span><span class="tag tr">${dur(c.duration)}</span></div><div class="body"><div class="ttl">${esc(c.title)}</div><small>${hm(c)} · ${esc(c.name)}${c.job?' · '+esc(c.job):''}${c.sure?'':' · titre non vérifiable'}</small></div><div class="acts"><button data-a="add" class="${b?'on':''}">${b?'✓ Au panier':'+ Panier'}</button><button data-a="seen" class="alt">${seen.has(u)?'Non vu':'Vu'}</button><button data-a="rej" class="alt">${rej.has(u)?'Rétablir':'Rejeter'}</button></div></article>`;
+  return `<article class="card${b?' in':''}${seen.has(u)?' seen':''}${rej.has(u)?' rej':''}" data-u="${esc(u)}"><div class="th" data-a="play"><img loading="lazy" src="${esc(c.thumbnail_url)}" alt=""><span class="tag tl">${c.view_count} vues</span><span class="tag tr">${dur(c.duration)}</span></div><div class="body"><div class="ttl">${esc(c.title)}</div><small>${hm(c)} · ${esc(c.name)}${c.job?' · '+esc(c.job):''}${c.sure?'':' · titre non vérifiable'}</small></div><div class="acts"><button data-a="add" class="${b?'on':''}">${b?'✓ Au panier':'+ Panier'}</button><button data-a="seen" class="alt">${seen.has(u)?'Non vu':'Vu'}</button><button data-a="rej" class="alt">${rej.has(u)?'Rétablir':'Rejeter'}</button></div><div class="acts"><a class="dl" href="${esc(u)}" target="_blank" rel="noopener">⬇ Télécharger</a></div></article>`;
 }
 // clips de streamers différents à moins de 90 s d'écart
 function moments(list){
@@ -176,7 +179,7 @@ function toggle(u){
 }
 function drawBasket(){
   const t=basket.reduce((s,c)=>s+c.duration,0);
-  $('basket').innerHTML=`<div class="row"><b>Panier : ${basket.length} clips · ${dur(t)}</b><button data-a="close" class="alt">Fermer</button></div><div class="row"><button data-a="copy" class="main">Copier les liens</button><button data-a="file">Exporter (CSV)</button><button data-a="empty" class="alt">Vider</button></div><small>L'ordre ci-dessous est l'ordre de montage.</small>`+basket.map((c,i)=>`<div class="bi" data-i="${i}"><img src="${esc(c.thumbnail_url)}" alt=""><div>${i+1}. <a href="${esc(c.url)}" target="_blank">${esc(c.title)}</a><br><small>${esc(c.name)} · ${dur(c.duration)}</small></div><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`).join('');
+  $('basket').innerHTML=`<div class="row"><b>Panier : ${basket.length} clips · ${dur(t)}</b><button data-a="close" class="alt">Fermer</button></div><div class="row"><button data-a="copy" class="main">Copier les liens</button><button data-a="file">Exporter (CSV)</button><button data-a="empty" class="alt">Vider</button></div><small>L'ordre ci-dessous est l'ordre de montage. Pour télécharger : ⬇, puis sur Twitch Partager → Télécharger la version paysage.</small>`+basket.map((c,i)=>`<div class="bi" data-i="${i}"><img src="${esc(c.thumbnail_url)}" alt=""><div>${i+1}. <a href="${esc(c.url)}" target="_blank">${esc(c.title)}</a><br><small>${esc(c.name)} · ${dur(c.duration)}</small></div><button data-a="up">↑</button><button data-a="down">↓</button><a class="dl" href="${esc(c.url)}" target="_blank" rel="noopener" title="Télécharger">⬇</a><button data-a="del">✕</button></div>`).join('');
 }
 function csv(list,file){
   const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
